@@ -1,0 +1,20 @@
+modules:
+  macro:
+    - key: praxis-hello-world
+      resource: main
+      resolver:
+        function: resolver
+      title: Praxis
+      description: Inserts Hello world!
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: static/hello-world/build
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/f4710519-a245-4cac-9807-2a4b72740f48
