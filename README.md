@@ -1,46 +1,35 @@
-# Forge Hello World
+# Praxis
 
-This project contains a Forge app written in Javascript that displays `Hello World!` in a Confluence macro. 
+**Turn company documentation into interactive learning experiences that help employees understand, retain, and apply what they read.**
 
-See [developer.atlassian.com/platform/forge/](https://developer.atlassian.com/platform/forge) for documentation and tutorials explaining Forge.
+Built on **Atlassian Forge** for **Codegeist 2026**, Praxis transforms static Confluence pages, SOPs, and onboarding playbooks into structured, playable simulations—giving teams verified **Understanding Scores** rather than passive page-view metrics.
 
-## Requirements
+---
 
-See [Set up Forge](https://developer.atlassian.com/platform/forge/set-up-forge/) for instructions to get set up.
+## Core Concept
 
-## Quick start
-- Install top-level dependencies:
-```
-npm install
-```
+Teams write critical procedures in Confluence, yet employees often skim pages and struggle when applying that knowledge in real work. Praxis bridges the gap between documentation and execution:
 
-- Install dependencies inside of the `static/hello-world` directory:
-```
-npm install
-```
+1. **Confluence Ingestion:** Extracts structured content from any Confluence page or SOP.
+2. **AI Course Generation:** Converts documentation into a validated `Course → Levels → Cards` learning schema (explanations, quizzes, drag-and-drop sequences, and branching workplace scenarios).
+3. **Interactive Player:** Embeds directly inside Confluence via Forge Custom UI so employees learn by making real decisions.
+4. **Understanding Score & Competency Tracking:** Evaluates actual comprehension—accounting for accuracy, hints, and retries—and stores per-competency mastery records in Forge Storage.
+5. **Contextual Readiness (Rovo & Jira):** Surfaces targeted refreshers and readiness signals right where work happens.
 
-- Modify your app by editing the files in `static/hello-world/src/`.
+---
 
-- Build your app (inside of the `static/hello-world` directory):
-```
-npm run build
-```
+## Architecture
 
-- Deploy your app by running:
-```
-forge deploy
-```
+Praxis separates its core learning engine from Atlassian platform integrations so the learning logic stays portable, testable, and schema-validated:
 
-- Install your app in an Atlassian site by running:
-```
-forge install
-```
+- **`packages/learning-engine`** — Pure TypeScript discriminated-union schema (Zod), course validation, deterministic scoring, and remediation rules (zero Atlassian dependencies).
+- **`src/` (Forge Backend)** — Confluence REST API content extraction, Forge Storage persistence, and Rovo Agent/Action handlers.
+- **`static/` (Forge Custom UI)** — React interactive quest player and understanding dashboard.
 
-### Notes
-- Use the `forge deploy` command when you want to persist code changes.
-- Use the `forge install` command when you want to install the app on a new site.
-- Once the app is installed on a site, the site picks up the new app changes you deploy without needing to rerun the install command.
+---
 
-## Support
+## Tech Stack
 
-See [Get help](https://developer.atlassian.com/platform/forge/get-help/) for how to get help and provide feedback.
+- **Platform:** Atlassian Forge (Custom UI, Forge Storage, Rovo)
+- **Language:** TypeScript, React
+- **Validation:** Zod
