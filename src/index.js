@@ -3,6 +3,7 @@ import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { parseConfluenceAdf } from './adfParser.js';
 import { generateCourseFromPage } from './courseGenerator.js';
+import { handleCheckReadinessAndGaps, handlePrepareQuestForPage } from './rovoActions.js';
 
 const resolver = new Resolver();
 
@@ -82,6 +83,61 @@ resolver.define('getPageContext', async (req) => {
   }
 });
 
+resolver.define('saveLearningRecord', async (req) => {
+  try {
+    const { pageId, accountId } = extractContextIds(req);
+    const { record, pageTitle, pageVersion } = req.payload || {};
+
+    if (!pageId || !record) {
+      return {
+        ok: false,
+        error: 'Missing pageId or learning record payload.',
+      };
+    }
+
+    const enrichedRecord = {
+      ...record,
+      pageId,
+      pageTitle: pageTitle || 'Untitled Page',
+      sourceDocumentId: pageId,
+      sourceDocumentVersion: String(pageVersion || record.sourceDocumentVersion || '1'),
+      accountId,
+      savedAt: new Date().toISOString(),
+    };
+
+    const recordKey = `record:${accountId}:${pageId}`;
+    await kvs.set(recordKey, enrichedRecord);
+
+    const summaryKey = `pageSummary:${pageId}`;
+    const existingSummary = (await kvs.get(summaryKey)) || {
+      pageId,
+      pageTitle: pageTitle || 'Untitled Page',
+      learners: {},
+    };
+
+    existingSummary.pageTitle = pageTitle || existingSummary.pageTitle;
+    existingSummary.learners[accountId] = {
+      accountId,
+      understandingScore: enrichedRecord.understandingScore,
+      isMastered: enrichedRecord.isMastered,
+      versionTested: enrichedRecord.sourceDocumentVersion,
+      updatedAt: enrichedRecord.savedAt,
+    };
+
+    await kvs.set(summaryKey, existingSummary);
+
+    return {
+      ok: true,
+      record: enrichedRecord,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err.message || 'Failed to save learning record.',
+    };
+  }
+});
+
 resolver.define('generateCourseForPage', async (req) => {
   try {
     const { pageId } = extractContextIds(req);
@@ -148,59 +204,12 @@ resolver.define('generateCourseForPage', async (req) => {
   }
 });
 
-resolver.define('saveLearningRecord', async (req) => {
-  try {
-    const { pageId, accountId } = extractContextIds(req);
-    const { record, pageTitle, pageVersion } = req.payload || {};
-
-    if (!pageId || !record) {
-      return {
-        ok: false,
-        error: 'Missing pageId or learning record payload.',
-      };
-    }
-
-    const enrichedRecord = {
-      ...record,
-      pageId,
-      pageTitle: pageTitle || 'Untitled Page',
-      sourceDocumentId: pageId,
-      sourceDocumentVersion: String(pageVersion || record.sourceDocumentVersion || '1'),
-      accountId,
-      savedAt: new Date().toISOString(),
-    };
-
-    const recordKey = `record:${accountId}:${pageId}`;
-    await kvs.set(recordKey, enrichedRecord);
-
-    const summaryKey = `pageSummary:${pageId}`;
-    const existingSummary = (await kvs.get(summaryKey)) || {
-      pageId,
-      pageTitle: pageTitle || 'Untitled Page',
-      learners: {},
-    };
-
-    existingSummary.pageTitle = pageTitle || existingSummary.pageTitle;
-    existingSummary.learners[accountId] = {
-      accountId,
-      understandingScore: enrichedRecord.understandingScore,
-      isMastered: enrichedRecord.isMastered,
-      versionTested: enrichedRecord.sourceDocumentVersion,
-      updatedAt: enrichedRecord.savedAt,
-    };
-
-    await kvs.set(summaryKey, existingSummary);
-
-    return {
-      ok: true,
-      record: enrichedRecord,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err.message || 'Failed to save learning record.',
-    };
-  }
-});
-
 export const handler = resolver.getDefinitions();
+
+export async function rovoCheckReadinessHandler(payload, context) {
+  return handleCheckReadinessAndGaps(payload, context);
+}
+
+export async function rovoPrepareQuestHandler(payload, context) {
+  return handlePrepareQuestForPage(payload, context);
+}

@@ -23,9 +23,56 @@ modules:
         function: resolver
       title: Practice with Praxis
 
+  rovo:agent:
+    - key: praxis-learning-coach
+      name: Praxis Learning Coach
+      description: Helps teams turn Confluence SOPs into interactive practice quests, checks employee Understanding Scores, and spots compliance knowledge gaps.
+      prompt: >
+        You are the Praxis Learning Coach for Confluence documentation and SOPs.
+        Help employees and managers check page readiness, inspect stored Understanding Scores and competency gaps,
+        and prepare interactive Praxis learning quests from Confluence pages.
+        Always call your actions when asked about a Confluence page's readiness, learner scores, or generating a quest.
+        Keep answers concise, actionable, and grounded in the returned page and score data.
+      conversationStarters:
+        - Check team Understanding Scores and readiness for this page
+        - Prepare an interactive Praxis quest from this page
+        - Who still needs a refresher on this SOP?
+      actions:
+        - get-page-readiness-and-gaps
+        - prepare-quest-for-page
+
+  action:
+    - key: get-page-readiness-and-gaps
+      name: Check Page Readiness and Learner Scores
+      function: rovoCheckReadinessFn
+      actionVerb: GET
+      description: Fetches a Confluence page's SOP readiness status, version, and stored employee Understanding Scores or refresher gaps.
+      inputs:
+        pageId:
+          title: Confluence Page ID
+          type: string
+          required: false
+          description: Optional Confluence page ID. If omitted, uses the current Confluence page context.
+
+    - key: prepare-quest-for-page
+      name: Prepare Interactive Praxis Quest
+      function: rovoPrepareQuestFn
+      actionVerb: CREATE
+      description: Generates and caches an interactive multi-level Praxis learning quest from a Confluence page so employees can practice it.
+      inputs:
+        pageId:
+          title: Confluence Page ID
+          type: string
+          required: false
+          description: Optional Confluence page ID. If omitted, uses the current Confluence page context.
+
   function:
     - key: resolver
       handler: index.handler
+    - key: rovoCheckReadinessFn
+      handler: index.rovoCheckReadinessHandler
+    - key: rovoPrepareQuestFn
+      handler: index.rovoPrepareQuestHandler
 
 resources:
   - key: main
@@ -37,10 +84,6 @@ permissions:
     - read:confluence-content.summary
     - read:page:confluence
     - storage:app
-  # external:
-  #   fetch:
-  #     backend:
-  #       - address: generativelanguage.googleapis.com
 
 app:
   runtime:
