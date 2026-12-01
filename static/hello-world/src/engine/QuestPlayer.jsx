@@ -25,17 +25,31 @@ class PlayerErrorBoundary extends React.Component {
     }
 }
 
-export function QuestPlayer({ course, onExit, onCompleteRecord }) {
+// export function QuestPlayer({ course, onExit, onCompleteRecord }) {
+//     return (
+//         <PlayerErrorBoundary onReset={onExit}>
+//             <QuestPlayerInner
+//                 course={course}
+//                 onExit={onExit}
+//                 onCompleteRecord={onCompleteRecord}
+//             />
+//         </PlayerErrorBoundary>
+//     );
+// }
+
+export function QuestPlayer({ course, isModal = false, onExit, onCompleteRecord }) {
     return (
         <PlayerErrorBoundary onReset={onExit}>
             <QuestPlayerInner
                 course={course}
+                isModal={isModal}
                 onExit={onExit}
                 onCompleteRecord={onCompleteRecord}
             />
         </PlayerErrorBoundary>
     );
 }
+
 
 function shuffleItems(items) {
     const copy = [...items];
@@ -49,7 +63,9 @@ function shuffleItems(items) {
     return copy;
 }
 
-function QuestPlayerInner({ course, onExit, onCompleteRecord }) {
+// function QuestPlayerInner({ course, onExit, onCompleteRecord }) {
+function QuestPlayerInner({ course, isModal, onExit, onCompleteRecord }) {
+
     const allCards = (course?.levels || []).flatMap((level) =>
         (level?.cards || []).map((card) => ({
             ...card,
@@ -208,7 +224,9 @@ function QuestPlayerInner({ course, onExit, onCompleteRecord }) {
         } = finishedRecord;
 
         return (
-            <div style={containerStyle}>
+            // <div style={containerStyle}>
+            <div style={isModal ? modalContainerStyle : containerStyle}
+            >
                 <div
                     style={{
                         padding: 14,
@@ -303,7 +321,8 @@ function QuestPlayerInner({ course, onExit, onCompleteRecord }) {
 
     return (
         <div
-            style={containerStyle}
+            // style={containerStyle}
+            style={isModal ? modalContainerStyle : containerStyle}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
@@ -639,4 +658,12 @@ const arrowBtnStyle = {
     padding: '1px 5px',
     cursor: 'pointer',
     lineHeight: 1.2,
+};
+
+const modalContainerStyle = {
+    padding: '24px 32px',
+    fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+    maxWidth: 780,
+    margin: '0 auto',
+    boxSizing: 'border-box',
 };

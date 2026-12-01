@@ -5,8 +5,7 @@ modules:
       resolver:
         function: resolver
       title: Praxis Quest (Inline)
-      description: Embeds an interactive Praxis learning quest directly inside a
-        Confluence page.
+      description: Embeds an interactive Praxis learning quest directly inside a Confluence page.
 
   confluence:contentBylineItem:
     - key: praxis-byline
@@ -15,7 +14,7 @@ modules:
         function: resolver
       title: Practice with Praxis
       tooltip: Turn this page into an interactive learning quest
-      icon: https://atlassian.com
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
   confluence:contentAction:
     - key: praxis-action
@@ -34,10 +33,14 @@ resources:
 
 permissions:
   scopes:
-    - read:page:confluence
     - read:confluence-content.all
     - read:confluence-content.summary
+    - read:page:confluence
     - storage:app
+  # external:
+  #   fetch:
+  #     backend:
+  #       - address: generativelanguage.googleapis.com
 
 app:
   runtime:
