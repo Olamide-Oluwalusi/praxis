@@ -4,14 +4,41 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: Praxis
-      description: Inserts Hello world!
+      title: Praxis Quest (Inline)
+      description: Embeds an interactive Praxis learning quest directly inside a
+        Confluence page.
+
+  confluence:contentBylineItem:
+    - key: praxis-byline
+      resource: main
+      resolver:
+        function: resolver
+      title: Practice with Praxis
+      tooltip: Turn this page into an interactive learning quest
+      icon: https://atlassian.com
+
+  confluence:contentAction:
+    - key: praxis-action
+      resource: main
+      resolver:
+        function: resolver
+      title: Practice with Praxis
+
   function:
     - key: resolver
       handler: index.handler
+
 resources:
   - key: main
     path: static/hello-world/build
+
+permissions:
+  scopes:
+    - read:page:confluence
+    - read:confluence-content.all
+    - read:confluence-content.summary
+    - storage:app
+
 app:
   runtime:
     name: nodejs24.x
