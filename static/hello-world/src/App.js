@@ -6,6 +6,7 @@ import { QuestPlayer } from './engine/QuestPlayer';
 function App() {
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState(null);
+  const [jiraSummary, setJiraSummary] = useState(null);
   const [modalCourse, setModalCourse] = useState(null);
   const [modalPageMeta, setModalPageMeta] = useState(null);
   const [inlineCourse, setInlineCourse] = useState(null);
@@ -45,6 +46,16 @@ function App() {
           }
           return;
         }
+
+        if (ctx?.extension?.issue) {
+          const jiraRes = await invoke('getJiraReadinessSummary');
+          if (isMounted) {
+            setJiraSummary(jiraRes);
+            setLoading(false);
+          }
+          return;
+        }
+
       } catch (e) {
         // Fallback to standard page context
       }
@@ -67,6 +78,7 @@ function App() {
     try {
       const pageData = modalPageMeta || result?.data || {};
       const saveRes = await invoke('saveLearningRecord', {
+        pageId: pageData.pageId || record.sourceDocumentId,
         record,
         pageTitle: pageData.title,
         pageVersion: pageData.version,
@@ -149,6 +161,93 @@ function App() {
       />
     );
   }
+
+  // MODE C: Jira Issue Readiness Panel
+  if (jiraSummary) {
+    if (!jiraSummary.ok) {
+      return (
+        <div style={{ padding: 16, fontFamily: 'sans-serif', color: '#bf2600', fontSize: 13 }}>
+          {jiraSummary.error}
+        </div>
+      );
+    }
+
+    const { issueKey, totalCompleted, masteredCount, averageScore, entries } = jiraSummary.data;
+
+    return (
+      <div style={{ padding: 16, fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', maxWidth: 680 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: '#0052cc', textTransform: 'uppercase' }}>
+              Praxis Cross-Product Readiness • {issueKey}
+            </div>
+            <h3 style={{ margin: '2px 0 0', fontSize: 15, color: '#172b4d' }}>
+              Verified Confluence SOP Mastery
+            </h3>
+          </div>
+          {averageScore !== null && (
+            <span style={{
+              padding: '4px 10px',
+              borderRadius: 12,
+              fontSize: 12,
+              fontWeight: 700,
+              background: averageScore >= 80 ? '#e3fcef' : '#fffae6',
+              color: averageScore >= 80 ? '#006644' : '#ff8b00',
+            }}>
+              Avg Score: {averageScore}% ({masteredCount}/{totalCompleted} Mastered)
+            </span>
+          )}
+        </div>
+
+        {entries.length === 0 ? (
+          <p style={{ fontSize: 13, color: '#5e6c84', margin: '8px 0' }}>
+            No Confluence SOP quests completed yet. Open any SOP in Confluence and click <strong>Practice with Praxis</strong> to verify readiness.
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {entries.map((item) => (
+              <div
+                key={item.pageId}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 6,
+                  background: '#f4f5f7',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 10,
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13, color: '#172b4d' }}>
+                    {item.pageTitle} <span style={{ fontWeight: 400, color: '#5e6c84' }}>(v{item.versionTested})</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#5e6c84', marginTop: 2 }}>
+                    {item.weakCompetencies && item.weakCompetencies.length > 0
+                      ? `Needs refresher: ${item.weakCompetencies.join(', ')}`
+                      : 'All SOP competencies verified'}
+                  </div>
+                </div>
+
+                <span style={{
+                  padding: '3px 9px',
+                  borderRadius: 12,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                  background: item.isMastered ? '#e3fcef' : '#ffebe6',
+                  color: item.isMastered ? '#006644' : '#bf2600',
+                }}>
+                  {item.understandingScore}% {item.isMastered ? '• Mastered' : '• Refresher'}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
 
   if (!result || !result.ok) {
     return (
